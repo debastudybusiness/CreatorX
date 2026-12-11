@@ -1,1 +1,107 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101020">
+<title>CreatorX Video Editor</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#0c0c18;color:white;
+ font-family:Arial,sans-serif;
+}
+header{
+ padding:20px;background:#17152b;
+ font-size:25px;font-weight:bold;color:#ad91ff;
+}
+main{padding:20px;max-width:700px;margin:auto}
+h1{font-size:30px}
+p{color:#aaa}
+.preview{
+ height:230px;background:#19192a;
+ border:1px solid #51417c;border-radius:18px;
+ display:flex;align-items:center;justify-content:center;
+ margin:20px 0;overflow:hidden;
+}
+video{width:100%;max-height:230px}
+button,.upload{
+ background:#8155ed;color:white;border:0;
+ padding:14px 18px;border-radius:12px;
+ font-weight:bold;display:inline-block;margin:5px;
+ cursor:pointer;
+}
+.tools{
+ display:grid;grid-template-columns:1fr 1fr;
+ gap:12px;margin-top:25px;
+}
+.tool{
+ background:#1b1b30;padding:20px;
+ border-radius:15px;text-align:center;
+}
+.tool span{font-size:25px}
+.tool b{display:block;margin-top:8px}
+input{max-width:100%;margin:15px 0}
+</style>
+</head>
+
+<body>
+<header>✦ CreatorX</header>
+
+<main>
+<h1>Create Your Story.</h1>
+<p>Your mobile video editing studio.</p>
+
+<div class="preview">
+<video id="video" controls playsinline style="display:none"></video>
+<span id="message">▶ Video Preview</span>
+</div>
+
+<label class="upload">
+＋ Add Video
+<input type="file" id="file" accept="video/*" hidden>
+</label>
+
+<button onclick="clearVideo()">Clear Video</button>
+
+<div class="tools">
+<div class="tool"><span>✂️</span><b>Trim</b></div>
+<div class="tool"><span>🎵</span><b>Music</b></div>
+<div class="tool"><span>✨</span><b>Effects</b></div>
+<div class="tool"><span>📝</span><b>Text</b></div>
+<div class="tool"><span>🎬</span><b>Transitions</b></div>
+<div class="tool"><span>⚡</span><b>Speed</b></div>
+</div>
+
+<p style="text-align:center;margin-top:30px">
+CreatorX Version 1.0
+</p>
+</main>
+
+<script>
+const fileInput=document.getElementById('file');
+const video=document.getElementById('video');
+const message=document.getElementById('message');
+
+fileInput.onchange=function(){
+ const file=this.files[0];
+ if(!file)return;
+ video.src=URL.createObjectURL(file);
+ video.style.display='block';
+ message.style.display='none';
+};
+
+function clearVideo(){
+ video.pause();
+ video.removeAttribute('src');
+ video.load();
+ video.style.display='none';
+ message.style.display='block';
+ fileInput.value='';
+}
+</script>
+</body>
+</html>
+
