@@ -1,306 +1,44 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>CreatorX Video Editor</title>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#090914"><title>CreatorX Studio</title>
 <style>
-:root{--bg:#090912;--panel:#151525;--purple:#895cff;--text:#fff;--muted:#aaa}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
-button,input,select{font:inherit}
-button{border:0;border-radius:10px;padding:11px;background:#29283c;color:white}
-button:active{transform:scale(.97)}
-.primary{background:var(--purple);font-weight:bold}
-header{height:58px;padding:0 15px;display:flex;align-items:center;justify-content:space-between;background:#11111d;position:sticky;top:0;z-index:5}
-.logo{font-size:21px;font-weight:900;color:#a88aff}
-.page{display:none;padding:15px;padding-bottom:30px}
-.page.active{display:block}
-.hero{padding:25px 18px;border-radius:18px;background:linear-gradient(140deg,#30205c,#17172d);margin:12px 0}
-.hero h1{font-size:28px;margin:0 0 8px}
-.muted{color:var(--muted);font-size:13px}
-.section-title{font-size:17px;font-weight:bold;margin:22px 0 12px}
-.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
-.card{background:var(--panel);border:1px solid #29283c;border-radius:14px;padding:16px;min-height:85px}
-.card b{display:block;margin-top:8px}
-#studio{padding:0}
-.preview-wrap{background:#000;position:relative;width:100%;height:245px;display:flex;align-items:center;justify-content:center;overflow:hidden}
-#video{max-width:100%;max-height:100%;display:none}
-#emptyPreview{color:#777;text-align:center}
-#overlayText{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:25px;font-weight:bold;text-shadow:2px 2px 5px #000;pointer-events:none;white-space:pre-wrap;text-align:center}
-.studio-head{padding:12px;display:flex;justify-content:space-between;align-items:center}
-.timeline{padding:13px;background:#11111d}
-.timeline-top{display:flex;justify-content:space-between;font-size:12px;color:#bbb}
-input[type=range]{width:100%;accent-color:var(--purple)}
-.track{height:48px;background:#25243a;border-radius:8px;margin:10px 0;position:relative;overflow:hidden}
-.track-label{font-size:11px;color:#bbb;padding:5px}
-#playhead{position:absolute;top:0;bottom:0;width:2px;background:#fff;left:0;pointer-events:none}
-#markers{position:absolute;inset:0;pointer-events:none}
-.marker{position:absolute;top:0;bottom:0;width:2px;background:#ffce52}
-.controls{display:flex;gap:8px;justify-content:center;padding:10px}
-.tools{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:12px}
-.tool{background:#19192a;border:1px solid #29283c;border-radius:12px;padding:12px 4px;text-align:center;font-size:12px}
-.tool span{display:block;font-size:21px;margin-bottom:7px}
-.panel{margin:12px;background:#171727;border-radius:14px;padding:14px}
-.panel h3{margin:0 0 12px}
-.panel label{display:block;font-size:13px;color:#ccc;margin:12px 0 5px}
-.panel input[type=text],.panel input[type=number],.panel select{width:100%;padding:11px;background:#29283c;border:0;border-radius:8px;color:white}
-.row{display:flex;gap:8px;align-items:center}
-.row>*{flex:1}
-.hidden{display:none!important}
-.small{font-size:11px;color:#aaa}
-.history-item{padding:12px;background:#19192a;border-radius:10px;margin:8px 0}
-footer{text-align:center;color:#777;font-size:11px;padding:20px}
-</style>
-</head>
-<body>
-<header>
- <div class="logo">✦ CreatorX</div>
- <button onclick="showPage('home')">⌂ Home</button>
-</header>
-
-<section id="home" class="page active">
- <div class="hero">
-  <div class="muted">YOUR CREATIVE VIDEO STUDIO</div>
-  <h1>Create Something Amazing.</h1>
-  <p class="muted">Edit videos • Add effects • Make stories</p>
-  <button class="primary" onclick="newProject()">＋ New Project</button>
- </div>
- <div class="section-title">Quick Tools</div>
- <div class="cards">
-  <div class="card" onclick="newProject()">🎬<b>Video Editor</b><small class="muted">Start editing</small></div>
-  <div class="card" onclick="showHistory()">🕘<b>Project History</b><small class="muted">Recent projects</small></div>
-  <div class="card" onclick="newProject()">🎵<b>Music Studio</b><small class="muted">Add audio</small></div>
-  <div class="card" onclick="showSettings()">⚙️<b>Settings</b><small class="muted">Customize CreatorX</small></div>
- </div>
- <div class="section-title">Recent Projects</div>
- <div id="homeHistory" class="muted">Your projects will appear here.</div>
-</section>
-
-<section id="studio" class="page active">
- <div class="studio-head">
-  <button onclick="showPage('home')">← Back</button>
-  <b>Editing Studio</b>
-  <button class="primary" onclick="exportVideo()">Export</button>
- </div>
-
- <div class="preview-wrap">
-  <div id="emptyPreview">🎬<br>Import a video to start editing</div>
-  <video id="video" playsinline></video>
-  <div id="overlayText"></div>
- </div>
-
- <div class="controls">
-  <button onclick="video.currentTime=0">⏮</button>
-  <button class="primary" id="playBtn" onclick="togglePlay()">▶ Play</button>
-  <button onclick="video.currentTime=video.duration||0">⏭</button>
- </div>
-
- <div class="timeline">
-  <div class="timeline-top"><span>VIDEO TIMELINE</span><span id="timeLabel">00:00 / 00:00</span></div>
-  <input id="seek" type="range" min="0" max="1000" value="0" oninput="seekVideo(this.value)">
-  <div class="track">
-   <div class="track-label">🎞 VIDEO TRACK</div>
-   <div id="markers"></div><div id="playhead"></div>
-  </div>
-  <div class="small">Yellow lines = split markers</div>
- </div>
-
- <div class="tools">
-  <button class="tool" onclick="openTool('import')"><span>📁</span>Import</button>
-  <button class="tool" onclick="openTool('trim')"><span>✂️</span>Trim</button>
-  <button class="tool" onclick="splitClip()"><span>🔪</span>Split</button>
-  <button class="tool" onclick="openTool('speed')"><span>⏩</span>Speed</button>
-  <button class="tool" onclick="openTool('filter')"><span>🎨</span>Filters</button>
-  <button class="tool" onclick="openTool('text')"><span>🔤</span>Text</button>
-  <button class="tool" onclick="openTool('audio')"><span>🎵</span>Audio</button>
-  <button class="tool" onclick="openTool('settings')"><span>⚙️</span>Settings</button>
- </div>
-
- <div id="toolPanel" class="panel">
-  <h3>Welcome to CreatorX</h3>
-  <p class="muted">Choose a tool below to edit your video.</p>
- </div>
-</section>
-
-<section id="history" class="page">
- <h2>🕘 Project History</h2>
- <div id="historyList"></div>
- <button onclick="showPage('home')">Back Home</button>
-</section>
-
-<section id="settings" class="page">
- <h2>⚙️ Settings</h2>
- <div class="panel">
-  <label>Theme</label>
-  <select><option>Dark</option></select>
-  <label>Watermark</label>
-  <select id="watermark"><option value="off">Off</option><option value="on">Optional - On</option></select>
-  <label>Language</label>
-  <select><option>English</option><option>Hindi</option><option>Odia</option></select>
-  <p class="small">More languages can be added later.</p>
- </div>
- <button onclick="showPage('home')">Back</button>
-</section>
-
-<input type="file" id="videoFile" accept="video/*" class="hidden">
-<input type="file" id="audioFile" accept="audio/*" class="hidden">
-<footer>CreatorX • Mobile Video Editor</footer>
-
+:root{--bg:#090914;--panel:#151525;--panel2:#202039;--purple:#9165ff;--cyan:#42d6cf;--text:#f7f6ff;--muted:#9998b2;--line:#30304b}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px system-ui,-apple-system,Segoe UI,sans-serif}button,input,select{font:inherit}button{border:0;color:var(--text);background:var(--panel2);border-radius:11px;padding:10px 13px;cursor:pointer}button:active{transform:scale(.97)}.app{max-width:900px;margin:auto;min-height:100vh;padding-bottom:24px}.top{height:58px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;border-bottom:1px solid var(--line);position:sticky;top:0;background:#0c0c18;z-index:5}.logo{font-weight:900;font-size:19px;letter-spacing:.4px}.logo span{color:var(--purple)}.top-actions{display:flex;gap:8px}.primary{background:linear-gradient(120deg,#8054f6,#aa69ff);font-weight:700}.subtle{color:var(--muted);font-size:12px}.preview-wrap{padding:14px}.preview{height:min(48vh,390px);min-height:210px;background:#030308;border:1px solid #292943;border-radius:16px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}.preview video{width:100%;height:100%;object-fit:contain;display:none}.placeholder{text-align:center;color:var(--muted);padding:20px}.placeholder .big{font-size:40px;margin-bottom:8px}.overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;text-align:center;font-size:30px;font-weight:800;text-shadow:0 2px 8px #000;white-space:pre-wrap;padding:20px}.timebar{display:flex;justify-content:space-between;align-items:center;margin:10px 2px;color:var(--muted);font-variant-numeric:tabular-nums}.transport{display:flex;align-items:center;justify-content:center;gap:12px}.round{width:44px;height:44px;border-radius:50%;font-size:18px;background:#292343}.section{margin:10px 14px;background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:13px}.section-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:11px;font-weight:750}.timeline{overflow-x:auto;padding-bottom:4px}.ruler{display:flex;justify-content:space-between;color:var(--muted);font-size:10px;padding:0 4px 7px}.track{height:54px;min-width:100%;display:flex;gap:3px;align-items:stretch;background:#0d0d19;border-radius:9px;padding:4px;position:relative}.clip{background:linear-gradient(135deg,#5540a8,#9165ff);border-radius:6px;min-width:70px;flex:1;display:flex;align-items:center;justify-content:center;font-size:11px;overflow:hidden}.playhead{height:54px;width:2px;background:#fff;position:absolute;left:50%;top:0;box-shadow:0 0 8px #fff;pointer-events:none}.track-label{font-size:11px;color:var(--muted);margin:9px 0 5px}.tools{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.tool{padding:12px 4px;text-align:center;font-size:12px}.tool b{display:block;font-size:20px;margin-bottom:5px}.controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.control{background:#10101d;border-radius:10px;padding:10px}.control label{display:block;color:var(--muted);font-size:11px;margin-bottom:8px}.control input[type=range]{width:100%;accent-color:var(--purple)}.control input[type=text],.control select{width:100%;background:#25253b;border:1px solid var(--line);color:white;padding:9px;border-radius:8px}.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}.wide{width:100%}.hidden{display:none!important}.hint{color:var(--muted);font-size:11px;line-height:1.5;margin-top:9px}.status{color:var(--cyan);font-size:11px}.file-label{display:block;text-align:center;padding:12px;border:1px dashed #6552a4;border-radius:11px;color:#d8ccff;background:#211a37;cursor:pointer}input[type=file]{display:none}.footer{text-align:center;color:#686783;font-size:11px;padding:15px}
+@media(min-width:650px){.editor-grid{display:grid;grid-template-columns:1.25fr .75fr;gap:0 12px}.preview-wrap{grid-column:1}.tools-section{grid-column:2;grid-row:1 / span 2;align-self:start}.timeline-section{grid-column:1}.adjust-section{grid-column:1 / -1}.preview{height:390px}}
+</style></head>
+<body><div class="app">
+<header class="top"><div class="logo">CREATOR<span>X</span></div><div class="top-actions"><button id="newBtn">＋ New</button><button class="primary" id="exportBtn">Export ↗</button></div></header>
+<div class="editor-grid">
+<section class="preview-wrap"><div class="preview" id="preview"><video id="video" playsinline></video><div class="placeholder" id="placeholder"><div class="big">▶</div><b>Your video preview</b><div class="subtle">Import a video to start editing</div></div><div class="overlay" id="textOverlay"></div></div><div class="timebar"><span id="currentTime">00:00</span><span id="duration">00:00</span></div><div class="transport"><button id="backBtn">↶ 5s</button><button class="round" id="playBtn">▶</button><button id="forwardBtn">5s ↷</button></div></section>
+<section class="section timeline-section"><div class="section-head"><span>Timeline</span><span class="status" id="projectStatus">No media loaded</span></div><label class="file-label" for="videoFile">＋ Import Video</label><input id="videoFile" type="file" accept="video/*"><div class="track-label">VIDEO TRACK</div><div class="timeline"><div class="ruler"><span>00:00</span><span>00:05</span><span>00:10</span><span>00:15</span><span>00:20</span></div><div class="track" id="track"><div class="clip" id="clip">Video clip appears here</div><div class="playhead"></div></div></div><div class="track-label">TRIM RANGE</div><div class="controls"><div class="control"><label>Start: <span id="startVal">0.0</span>s</label><input id="trimStart" type="range" min="0" max="100" value="0" step="0.1"></div><div class="control"><label>End: <span id="endVal">0.0</span>s</label><input id="trimEnd" type="range" min="0" max="100" value="100" step="0.1"></div></div><div class="row" style="margin-top:10px"><button id="setStart">Set start at playhead</button><button id="setEnd">Set end at playhead</button></div><div class="hint">Trim handles set the playback range. Exporting a trimmed file is part of the next native rendering upgrade.</div></section>
+<section class="section tools-section"><div class="section-head"><span>Editing Tools</span><span class="subtle">Studio</span></div><div class="tools"><button class="tool" data-tool="trim"><b>✂️</b>Trim</button><button class="tool" data-tool="speed"><b>⏩</b>Speed</button><button class="tool" data-tool="filter"><b>🎨</b>Filters</button><button class="tool" data-tool="text"><b>Ｔ</b>Text</button><button class="tool" data-tool="audio"><b>🔊</b>Audio</button><button class="tool" data-tool="rotate"><b>↻</b>Rotate</button><button class="tool" data-tool="reset"><b>⟲</b>Reset</button><button class="tool" data-tool="split"><b>⚡</b>Split*</button></div><div class="hint">*Split marker is a timeline planning control in this browser prototype. Full multi-clip splitting needs a rendering engine.</div></section>
+<section class="section adjust-section"><div class="section-head"><span id="adjustTitle">Adjustments</span><span class="subtle">Live preview</span></div><div class="controls">
+<div class="control"><label>Playback speed: <b id="speedVal">1.0×</b></label><input id="speed" type="range" min="0.25" max="3" step="0.05" value="1"></div>
+<div class="control"><label>Brightness: <b id="brightVal">100%</b></label><input id="brightness" type="range" min="50" max="160" value="100"></div>
+<div class="control"><label>Contrast: <b id="contrastVal">100%</b></label><input id="contrast" type="range" min="50" max="180" value="100"></div>
+<div class="control"><label>Saturation: <b id="satVal">100%</b></label><input id="saturation" type="range" min="0" max="200" value="100"></div>
+<div class="control"><label>Filter preset</label><select id="filter"><option value="none">Original</option><option value="warm">Warm</option><option value="cool">Cool</option><option value="mono">Black & White</option><option value="vintage">Vintage</option><option value="dramatic">Dramatic</option></select></div>
+<div class="control"><label>Rotate video</label><select id="rotate"><option value="0">0°</option><option value="90">90°</option><option value="180">180°</option><option value="270">270°</option></select></div>
+<div class="control" style="grid-column:1/-1"><label>Text overlay</label><input id="overlayText" type="text" placeholder="Type your title here"><div class="row" style="margin-top:8px"><button id="showText">Show text</button><button id="hideText">Hide text</button></div></div>
+<div class="control"><label>Video volume: <b id="volumeVal">100%</b></label><input id="volume" type="range" min="0" max="100" value="100"></div>
+<div class="control"><label>Mute audio</label><button class="wide" id="muteBtn">Mute / Unmute</button></div>
+</div><div class="row" style="margin-top:12px"><button id="fullscreenBtn">⛶ Fullscreen Preview</button><button id="downloadBtn" class="primary">Save project settings</button></div><div class="hint" id="message">Tip: Import a video first. Changes apply instantly to the preview.</div></section>
+</div><div class="footer">CreatorX • Mobile Editing Studio Prototype • Built for learning and testing</div></div>
 <script>
-const video=document.getElementById('video');
-const panel=document.getElementById('toolPanel');
-let videoURL=null,audioURL=null,splitPoints=[],trimStart=0,trimEnd=0;
-let projectName='My Project',recording=false;
-
-function showPage(id){
- document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
- document.getElementById(id).classList.add('active');
-}
-function newProject(){showPage('studio');saveHistory();}
-function showHistory(){renderHistory();showPage('history');}
-function showSettings(){showPage('settings');}
-function saveHistory(){
- let h=JSON.parse(localStorage.getItem('creatorx_history')||'[]');
- if(!h.includes(projectName))h.unshift(projectName);
- localStorage.setItem('creatorx_history',JSON.stringify(h.slice(0,20)));
- renderHistory();
-}
-function renderHistory(){
- let h=JSON.parse(localStorage.getItem('creatorx_history')||'[]');
- let html=h.map(x=>'<div class="history-item">🎬 '+escapeHTML(x)+'</div>').join('')||'No projects yet.';
- document.getElementById('historyList').innerHTML=html;
- document.getElementById('homeHistory').innerHTML=html;
-}
-function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-
-function openTool(name){
- const tools={
- import:`<h3>📁 Import Media</h3><button class="primary" onclick="document.getElementById('videoFile').click()">Choose Video</button><p class="small">Select a video from your phone.</p>`,
- trim:`<h3>✂️ Trim Video</h3><label>Start time (seconds)</label><input id="trimS" type="number" min="0" step=".1" value="${trimStart}"><label>End time (seconds)</label><input id="trimE" type="number" min="0" step=".1" value="${trimEnd||video.duration||0}"><button class="primary" onclick="applyTrim()">Apply Trim</button><p class="small">Trim is applied to the exported video.</p>`,
- speed:`<h3>⏩ Speed Control</h3><label>Playback speed</label><select id="speedSelect" onchange="setSpeed(this.value)"><option value=".25">0.25x</option><option value=".5">0.5x</option><option value="1" selected>1x Normal</option><option value="1.5">1.5x</option><option value="2">2x</option><option value="3">3x</option></select>`,
- filter:`<h3>🎨 Video Filters</h3><label>Choose Filter</label><select id="filterSelect" onchange="setFilter(this.value)"><option value="none">Original</option><option value="grayscale(1)">Black & White</option><option value="sepia(1)">Vintage</option><option value="contrast(1.5) saturate(1.4)">Vivid</option><option value="brightness(1.2) saturate(1.3)">Bright</option><option value="blur(2px)">Blur</option></select>`,
- text:`<h3>🔤 Text Overlay</h3><label>Your Text</label><input id="textInput" type="text" placeholder="Type your title"><label>Text Size</label><input id="textSize" type="range" min="14" max="55" value="25" oninput="document.getElementById('overlayText').style.fontSize=this.value+'px'"><button class="primary" onclick="applyText()">Add Text</button><button onclick="document.getElementById('overlayText').textContent=''">Remove Text</button>`,
- audio:`<h3>🎵 Add Audio</h3><button class="primary" onclick="document.getElementById('audioFile').click()">Choose Audio File</button><p id="audioStatus" class="small">No audio selected.</p><p class="small">Audio file preview is supported. Audio mixing into exported video is not implemented in this version.</p>`,
- settings:`<h3>⚙️ Project Settings</h3><p class="muted">CreatorX offline editor settings.</p><button onclick="saveHistory()">Save Project History</button>`
- };
- panel.innerHTML=tools[name]||'<h3>Tool</h3>';
-}
-document.getElementById('videoFile').addEventListener('change',e=>{
- const f=e.target.files[0];if(!f)return;
- if(videoURL)URL.revokeObjectURL(videoURL);
- videoURL=URL.createObjectURL(f);video.src=videoURL;video.style.display='block';
- document.getElementById('emptyPreview').style.display='none';
- projectName=f.name;splitPoints=[];saveHistory();openTool('trim');
-});
-document.getElementById('audioFile').addEventListener('change',e=>{
- const f=e.target.files[0];if(!f)return;
- if(audioURL)URL.revokeObjectURL(audioURL);
- audioURL=URL.createObjectURL(f);
- document.getElementById('audioStatus').textContent='Selected: '+f.name;
- const a=new Audio(audioURL);a.controls=true;a.loop=false;
- document.getElementById('audioStatus').appendChild(a);
-});
-function togglePlay(){
- if(!video.src)return;
- if(video.paused)video.play();else video.pause();
-}
-video.addEventListener('play',()=>document.getElementById('playBtn').textContent='⏸ Pause');
-video.addEventListener('pause',()=>document.getElementById('playBtn').textContent='▶ Play');
-video.addEventListener('loadedmetadata',()=>{
- trimEnd=video.duration;
- document.getElementById('timeLabel').textContent='00:00 / '+fmt(video.duration);
-});
-video.addEventListener('timeupdate',()=>{
- if(video.duration){
-  document.getElementById('seek').value=video.currentTime/video.duration*1000;
-  document.getElementById('timeLabel').textContent=fmt(video.currentTime)+' / '+fmt(video.duration);
-  document.getElementById('playhead').style.left=(video.currentTime/video.duration*100)+'%';
- }
- if(trimEnd&&video.currentTime>=trimEnd)video.pause();
-});
-function fmt(s){if(!isFinite(s))return '00:00';return String(Math.floor(s/60)).padStart(2,'0')+':'+String(Math.floor(s%60)).padStart(2,'0');}
-function seekVideo(v){if(video.duration)video.currentTime=video.duration*v/1000;}
-function setSpeed(v){video.playbackRate=Number(v);}
-function setFilter(v){video.style.filter=v;}
-function applyText(){document.getElementById('overlayText').textContent=document.getElementById('textInput').value;}
-function applyTrim(){
- const s=Number(document.getElementById('trimS').value);
- const e=Number(document.getElementById('trimE').value);
- if(!video.duration||s<0||e<=s||e>video.duration){alert('Please enter valid trim times.');return;}
- trimStart=s;trimEnd=e;video.currentTime=s;alert('Trim range saved for export.');
-}
-function splitClip(){
- if(!video.duration){alert('Import a video first.');return;}
- splitPoints.push(video.currentTime);
- const wrap=document.getElementById('markers');wrap.innerHTML='';
- splitPoints.forEach(t=>{
-  const m=document.createElement('div');m.className='marker';
-  m.style.left=(t/video.duration*100)+'%';wrap.appendChild(m);
- });
- alert('Split marker added at '+fmt(video.currentTime)+'. Full clip splitting is not implemented yet.');
-}
-
-async function exportVideo(){
- if(!video.src||!video.duration){alert('Import a video first.');return;}
- if(!window.MediaRecorder){alert('Video export is not supported by this browser. Try Chrome.');return;}
- if(recording)return;
- const canvas=document.createElement('canvas');
- canvas.width=1280;canvas.height=720;
- const ctx=canvas.getContext('2d');
- const stream=canvas.captureStream(30);
- let mime='video/webm;codecs=vp9';
- if(!MediaRecorder.isTypeSupported(mime))mime='video/webm;codecs=vp8';
- if(!MediaRecorder.isTypeSupported(mime))mime='video/webm';
- const chunks=[];
- let recorder;
- try{recorder=new MediaRecorder(stream,{mimeType:mime});}
- catch(err){alert('Export could not start on this device.');return;}
- recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};
- recorder.onstop=()=>{
-  const blob=new Blob(chunks,{type:mime});
-  const url=URL.createObjectURL(blob);
-  const a=document.createElement('a');a.href=url;
-  a.download='CreatorX-Export.webm';a.click();
-  setTimeout(()=>URL.revokeObjectURL(url),60000);
-  stream.getTracks().forEach(t=>t.stop());
-  recording=false;alert('Export complete! Saved as WebM video.');
- };
- const oldTime=video.currentTime,oldRate=video.playbackRate;
- const start=trimStart||0,end=trimEnd||video.duration;
- video.pause();video.currentTime=start;
- await new Promise(resolve=>video.addEventListener('seeked',resolve,{once:true}));
- const draw=()=>{
-  if(!recording)return;
-  ctx.fillStyle='#000';ctx.fillRect(0,0,canvas.width,canvas.height);
-  const vw=video.videoWidth,vh=video.videoHeight;
-  if(vw&&vh){
-   const scale=Math.min(canvas.width/vw,canvas.height/vh);
-   const w=vw*scale,h=vh*scale;
-   ctx.save();
-   ctx.filter=getComputedStyle(video).filter||'none';
-   ctx.drawImage(video,(canvas.width-w)/2,(canvas.height-h)/2,w,h);
-   ctx.restore();
-  }
-  const txt=document.getElementById('overlayText').textContent;
-  if(txt){
-   ctx.font='bold 48px Arial';ctx.textAlign='center';ctx.textBaseline='middle';
-   ctx.lineWidth=4;ctx.strokeStyle='black';ctx.fillStyle='white';
-   ctx.strokeText(txt,canvas.width/2,canvas.height/2);
-   ctx.fillText(txt,canvas.width/2,canvas.height/2);
-  }
-  if(video.currentTime>=end||video.ended){video.pause();recorder.stop();return;}
-  requestAnimationFrame(draw);
- };
- recording=true;
- recorder.start();
- video.playbackRate=oldRate;
- try{await video.play();draw();}
- catch(err){recording=false;recorder.stop();alert('Could not play video for export.');}
-}
-renderHistory();
-openTool('import');
-</script>
-</body>
-</html>
+const $=id=>document.getElementById(id),v=$('video');let fileURL=null,trimA=0,trimB=0,muted=false,rot=0;
+function time(s){if(!isFinite(s))s=0;let m=Math.floor(s/60),sec=Math.floor(s%60);return String(m).padStart(2,'0')+':'+String(sec).padStart(2,'0')}
+function msg(t){$('message').textContent=t}
+function loaded(){return !!v.src}
+function updateTime(){$('currentTime').textContent=time(v.currentTime);$('duration').textContent=time(v.duration);if(loaded()&&v.currentTime>=trimB&&trimB>trimA){v.pause();v.currentTime=trimA;$('playBtn').textContent='▶'}}
+$('videoFile').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;if(fileURL)URL.revokeObjectURL(fileURL);fileURL=URL.createObjectURL(f);v.src=fileURL;v.style.display='block';$('placeholder').classList.add('hidden');$('projectStatus').textContent=f.name.length>20?f.name.slice(0,18)+'…':f.name;v.onloadedmetadata=()=>{trimA=0;trimB=v.duration;$('trimStart').max=v.duration;$('trimEnd').max=v.duration;$('trimEnd').value=v.duration;$('startVal').textContent='0.0';$('endVal').textContent=v.duration.toFixed(1);$('clip').textContent=f.name.slice(0,25);$('track').style.minWidth='100%';updateTime();msg('Video ready. Try the editing tools below.')};});
+$('playBtn').onclick=()=>{if(!loaded())return msg('Import a video first.');if(v.paused){if(v.currentTime<trimA||v.currentTime>=trimB)v.currentTime=trimA;v.play();$('playBtn').textContent='Ⅱ'}else{v.pause();$('playBtn').textContent='▶'}};
+v.addEventListener('timeupdate',updateTime);v.addEventListener('ended',()=>$('playBtn').textContent='▶');$('backBtn').onclick=()=>{if(loaded())v.currentTime=Math.max(trimA,v.currentTime-5)};$('forwardBtn').onclick=()=>{if(loaded())v.currentTime=Math.min(trimB,v.currentTime+5)};
+$('trimStart').oninput=e=>{trimA=+e.target.value;if(trimA>trimB){trimB=trimA;$('trimEnd').value=trimB}$('startVal').textContent=trimA.toFixed(1);if(loaded()&&v.currentTime<trimA)v.currentTime=trimA};$('trimEnd').oninput=e=>{trimB=+e.target.value;if(trimB<trimA){trimA=trimB;$('trimStart').value=trimA}$('endVal').textContent=trimB.toFixed(1)};$('setStart').onclick=()=>{if(!loaded())return;trimA=v.currentTime;$('trimStart').value=trimA;$('startVal').textContent=trimA.toFixed(1)};$('setEnd').onclick=()=>{if(!loaded())return;trimB=v.currentTime;$('trimEnd').value=trimB;$('endVal').textContent=trimB.toFixed(1)};
+$('speed').oninput=e=>{v.playbackRate=+e.target.value;$('speedVal').textContent=(+e.target.value).toFixed(2)+'×'};
+function filters(){let b=$('brightness').value,c=$('contrast').value,s=$('saturation').value,p=$('filter').value,extra='';if(p==='warm')extra=' sepia(.28)';if(p==='cool')extra=' hue-rotate(18deg)';if(p==='mono')extra=' grayscale(1)';if(p==='vintage')extra=' sepia(.45) contrast(.9)';if(p==='dramatic')extra=' contrast(1.3) saturate(1.2)';v.style.filter=`brightness(${b}%) contrast(${c}%) saturate(${s}%)${extra}`;$('brightVal').textContent=b+'%';$('contrastVal').textContent=c+'%';$('satVal').textContent=s+'%'}['brightness','contrast','saturation','filter'].forEach(id=>$(id).addEventListener('input',filters));
+$('rotate').onchange=e=>{rot=+e.target.value;v.style.transform=`rotate(${rot}deg) scale(${rot%180?0.72:1})`};$('showText').onclick=()=>{$('textOverlay').textContent=$('overlayText').value};$('hideText').onclick=()=>$('textOverlay').textContent='';$('volume').oninput=e=>{v.volume=+e.target.value/100;$('volumeVal').textContent=e.target.value+'%'};$('muteBtn').onclick=()=>{muted=!muted;v.muted=muted;$('muteBtn').textContent=muted?'Unmute audio':'Mute audio'};
+$('fullscreenBtn').onclick=()=>{const p=$('preview');if(p.requestFullscreen)p.requestFullscreen();else msg('Fullscreen is not supported in this browser.')};$('newBtn').onclick=()=>{if(confirm('Start a new project? Current preview will be cleared.')){v.pause();v.removeAttribute('src');v.load();v.style.display='none';$('placeholder').classList.remove('hidden');$('projectStatus').textContent='No media loaded';$('videoFile').value='';$('playBtn').textContent='▶';$('textOverlay').textContent='';trimA=trimB=0;msg('New project ready. Import a video.')}};
+document.querySelectorAll('[data-tool]').forEach(btn=>btn.onclick=()=>{let t=btn.dataset.tool;if(t==='trim')$('timeline-section');if(t==='speed')$('speed').focus();if(t==='filter')$('filter').focus();if(t==='text')$('overlayText').focus();if(t==='audio')$('volume').focus();if(t==='rotate')$('rotate').focus();if(t==='reset'){['brightness','contrast','saturation'].forEach(x=>$(x).value=100);$('filter').value='none';$('speed').value=1;$('rotate').value=0;v.playbackRate=1;v.style.filter='none';v.style.transform='';$('speedVal').textContent='1.00×';filters();msg('Preview adjustments reset.')}});
+$('downloadBtn').onclick=()=>{const data={app:'CreatorX',file:$('projectStatus').textContent,trimStart:trimA,trimEnd:trimB,speed:v.playbackRate,brightness:$('brightness').value,contrast:$('contrast').value,saturation:$('saturation').value,filter:$('filter').value,rotation:rot,text:$('overlayText').value,volume:$('volume').value};const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='CreatorX-project.json';a.click();URL.revokeObjectURL(a.href);msg('Project settings saved as JSON. Keep your original video too.')};
+$('exportBtn').onclick=()=>{msg('This prototype previews edits and saves project settings. Final MP4 rendering will be added with the video export engine in the next build.');alert('CreatorX preview build: MP4 rendering is not enabled yet. Use “Save project settings” to save your edit settings.')};
+</script></body></html>
