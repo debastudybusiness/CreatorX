@@ -263,7 +263,95 @@ function showHistory(){
  document.getElementById("history").innerHTML=projects.map(p=>`<div class="project">🎬 ${escapeHTML(p.name)}<div class="small">${escapeHTML(p.date)}</div></div>`).join("")||'<p class="small">No projects yet.</p>';
 }
 function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function exportVideo(){
+
+async function exportVideo(){
+  if(!video.src || !video.videoWidth){
+    alert("पहले Video Import करो!");
+    return;
+  }
+
+  if(!window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream){
+    alert("आपका Browser Video Export support नहीं करता। Chrome में खोलकर देखो।");
+    return;
+  }
+
+  const canvas=document.createElement("canvas");
+  canvas.width=video.videoWidth;
+  canvas.height=video.videoHeight;
+
+  const ctx=canvas.getContext("2d");
+  const stream=canvas.captureStream(30);
+
+  let mime="video/webm;codecs=vp9";
+  if(!MediaRecorder.isTypeSupported(mime)){
+    mime="video/webm;codecs=vp8";
+  }
+  if(!MediaRecorder.isTypeSupported(mime)){
+    mime="video/webm";
+  }
+
+  const recorder=new MediaRecorder(stream,{mimeType:mime});
+  const chunks=[];
+
+  recorder.ondataavailable=e=>{
+    if(e.data.size)chunks.push(e.data);
+  };
+
+  recorder.onstop=()=>{
+    const blob=new Blob(chunks,{type:"video/webm"});
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement("a");
+    a.href=url;
+    a.download="CreatorX-Video.webm";
+    a.click();
+    setTimeout(()=>URL.revokeObjectURL(url),10000);
+    alert("Video Export Complete!");
+  };
+
+  const end=Math.min(trimEnd || video.duration,video.duration);
+  if(end<=trimStart){
+    alert("Trim range सही नहीं है!");
+    return;
+  }
+
+  video.pause();
+  video.currentTime=trimStart;
+
+  await new Promise(resolve=>{
+    video.onseeked=resolve;
+  });
+
+  recorder.start();
+  video.play();
+
+  function draw(){
+    ctx.filter=video.style.filter || "none";
+    ctx.drawImage(video,0,0,canvas.width,canvas.height);
+    ctx.filter="none";
+
+    const text=document.getElementById("overlay").textContent;
+    if(text){
+      ctx.font="bold 48px Arial";
+      ctx.textAlign="center";
+      ctx.fillStyle="white";
+      ctx.shadowColor="black";
+      ctx.shadowBlur=5;
+      ctx.fillText(text,canvas.width/2,canvas.height/2);
+      ctx.shadowBlur=0;
+    }
+
+    if(video.currentTime>=end || video.ended){
+      video.pause();
+      recorder.stop();
+      stream.getTracks().forEach(t=>t.stop());
+      return;
+    }
+    requestAnimationFrame(draw);
+  }
+
+  requestAnimationFrame(draw);
+}
+ 
  alert("Export feature is not yet connected to a full video rendering engine. This version does not create a final MP4 file.");
 }
 showHistory();
