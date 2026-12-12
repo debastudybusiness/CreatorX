@@ -4,402 +4,296 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>CreatorX Video Editor</title>
- <style>
-#stage {
-  position: fixed;
-  top: 65px;
-  left: 13px;
-  right: 13px;
-  height: 210px;
-  z-index: 50;
-  background: #000;
-  border: 1px solid #393052;
-  border-radius: 12px;
-}
-
-section:first-of-type::before {
-  content: "";
-  display: block;
-  height: 220px;
-}
-
-#stage canvas {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
-
-header {
-  position: sticky;
-  top: 0;
-  z-index: 100;
-}
-
-#toolPanel {
-  min-height: 90px;
-}
-
-body {
-  padding-bottom: 50px;
-}
-   
+<title>CreatorX Studio</title>
+<style>
 *{box-sizing:border-box}
-body{margin:0;background:#090914;color:white;font-family:Arial}
-header{padding:15px;background:#15152b;display:flex;justify-content:space-between;align-items:center}
-.logo{font-size:23px;color:#a98bff;font-weight:bold}
-button{background:#292945;color:white;border:0;border-radius:8px;padding:11px;margin:3px}
-.primary{background:#754cff}
-section{padding:13px}
-h3{font-size:15px}
-#stage{height:230px;background:#000;border-radius:12px;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative}
-canvas{width:100%;height:100%;object-fit:contain}
-#empty{color:#aaa;text-align:center}
-.tools{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
-.tool{background:#19192e;padding:12px 4px;text-align:center;border-radius:9px;font-size:12px}
-.tool b{display:block;font-size:20px;margin-bottom:5px}
-.panel{background:#17172c;padding:13px;border-radius:12px;margin-top:10px}
-input,select{width:100%;margin:8px 0;accent-color:#9875ff}
-input[type=text],select{padding:11px;background:#25253e;color:white;border:1px solid #555;border-radius:8px}
-.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.small{font-size:12px;color:#aaa}
-#status{color:#bdaaff;font-size:12px}
-.track{height:35px;background:#282347;border-radius:7px;margin:10px 0;overflow:hidden}
-.track div{height:100%;background:linear-gradient(90deg,#6846c8,#b16aff);width:100%}
-video{display:none}
+body{margin:0;background:#090910;color:white;font-family:Arial}
+button{border:0;border-radius:10px;padding:12px;background:#29263b;color:white}
+button:active{opacity:.7}
+.primary{background:#8255ed}
+header{height:58px;background:#171522;display:flex;align-items:center;justify-content:space-between;padding:0 16px;border-bottom:1px solid #302b40}
+.logo{font-size:24px;font-weight:bold;color:#b99aff}
+.logo span{color:white}
+.screen{display:none;height:calc(100dvh - 58px);overflow-y:auto}
+.screen.active{display:block}
+.home{padding:17px}
+.welcome{font-size:23px;font-weight:bold;margin:12px 0 5px}
+.sub{color:#aaa;font-size:13px}
+.newproject{margin-top:22px;padding:22px;background:linear-gradient(130deg,#7546d5,#392267);border-radius:16px}
+.newproject h2{margin:0 0 8px}
+.newproject button{background:white;color:#402477;font-weight:bold;margin-top:10px}
+.section-title{font-size:16px;font-weight:bold;margin:25px 0 12px}
+.template-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.template{height:100px;border-radius:12px;background:linear-gradient(140deg,#5638a0,#22213c);display:flex;align-items:end;padding:12px;font-size:13px}
+.project{background:#1b1929;border-radius:12px;padding:13px;margin-bottom:9px;display:flex;align-items:center;gap:12px}
+.project-icon{width:55px;height:48px;background:#34304c;border-radius:8px;display:grid;place-items:center;font-size:23px}
+.bottomnav{position:sticky;bottom:0;background:#171522;display:flex;justify-content:space-around;padding:12px;border-top:1px solid #302b40}
+.bottomnav button{background:transparent;font-size:12px}
+.studio{height:calc(100dvh - 58px);display:flex;flex-direction:column;overflow:hidden}
+.studio-top{height:38px;flex-shrink:0;display:flex;align-items:center;justify-content:space-between;padding:0 12px}
+.preview{height:31%;min-height:150px;max-height:260px;flex-shrink:0;padding:6px 12px;display:flex;flex-direction:column}
+.stage{flex:1;min-height:0;background:#000;border-radius:12px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+#video{display:none;width:100%;height:100%;object-fit:contain}
+#placeholder{text-align:center;color:#999;font-size:13px}
+.preview-controls{height:38px;display:flex;align-items:center;justify-content:center;gap:15px}
+.preview-controls button{padding:7px 14px}
+.timeline{height:145px;flex-shrink:0;background:#141321;padding:10px 12px;border-top:1px solid #302b40;border-bottom:1px solid #302b40}
+.track{height:30px;background:#29253d;border-radius:6px;margin:7px 0;display:flex;overflow:hidden}
+.segment{flex:1;background:#7952c6;border-right:2px solid #171326}
+.audio-segment{background:#208b79}
+.timeline input{width:100%;accent-color:#a98aff}
+.tracklabel{font-size:10px;color:#b9a2ef}
+.tools{flex-shrink:0;padding:10px;background:#0d0c16}
+.toolgrid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.tool{background:#201d30;border:1px solid #343047;padding:8px 2px;text-align:center;font-size:10px;border-radius:9px}
+.tool b{display:block;font-size:19px;margin-bottom:4px}
+.tool.active{background:#563b91;border-color:#ad8cff}
+.panel{flex:1;min-height:65px;overflow-y:auto;padding:10px 12px}
+.panel-inner{background:#1b1929;border-radius:11px;padding:12px;min-height:65px}
+.panel-inner h3{font-size:14px;margin:0 0 10px}
+.panel-inner button{margin:3px}
+.panel-inner input,.panel-inner select{max-width:100%;padding:10px;background:#29263b;color:white;border:1px solid #51466c;border-radius:8px}
+.panel-inner input[type=text]{width:100%}
+.panel-inner input[type=range]{width:100%}
+.small{font-size:11px;color:#aaa}
 </style>
 </head>
 <body>
 
 <header>
- <div class="logo">CreatorX</div>
- <button onclick="saveProject()">💾 Save</button>
+ <div class="logo">Creator<span>X</span></div>
+ <button class="primary" onclick="showStudio()">＋ New</button>
 </header>
 
-<section>
- <div class="row">
-  <h3>Editing Studio</h3>
-  <span class="small">VERSION 2.0</span>
- </div>
+<!-- HOME SCREEN -->
+<div id="home" class="screen active">
+ <div class="home">
+  <div class="welcome">Create Something Amazing ✨</div>
+  <div class="sub">Your creative video studio</div>
 
- <div id="stage">
-  <div id="empty">🎬<br>Import your video</div>
-  <canvas id="canvas" width="720" height="1280" style="display:none"></canvas>
- </div>
- <video id="video" playsinline></video>
+  <div class="newproject">
+   <h2>🎬 New Project</h2>
+   <div class="sub" style="color:#eee">Start editing your videos now.</div>
+   <button onclick="chooseVideo()">＋ Create Project</button>
+  </div>
 
- <div class="row">
-  <button class="primary" onclick="document.getElementById('file').click()">＋ Import Video</button>
-  <button onclick="togglePlay()">▶ / ❚❚</button>
-  <button onclick="resetVideo()">↺</button>
- </div>
- <input type="file" id="file" accept="video/*">
+  <div class="section-title">Quick Tools</div>
+  <div class="template-grid">
+   <div class="template" onclick="chooseVideo()">🎞 Video Edit</div>
+   <div class="template" onclick="choosePhoto()">🖼 Photo Edit</div>
+   <div class="template" onclick="showStudio()">✨ Effects</div>
+   <div class="template" onclick="showStudio()">🎵 Music</div>
+  </div>
 
- <div class="row small">
-  <span id="time">00:00</span>
-  <span id="duration">00:00</span>
- </div>
- <input type="range" id="seek" min="0" max="100" value="0">
+  <div class="section-title">Templates</div>
+  <div class="template-grid">
+   <div class="template">🔥 Trending</div>
+   <div class="template">💜 Cinematic</div>
+   <div class="template">🎉 Reels</div>
+   <div class="template">🌈 Creative</div>
+  </div>
 
- <div class="panel">
-  <h3>Timeline</h3>
-  <div class="track"><div id="clip"></div></div>
-  <label class="small">Trim Start</label>
-  <input type="range" id="start" min="0" max="100" value="0">
-  <label class="small">Trim End</label>
-  <input type="range" id="end" min="0" max="100" value="100">
-  <button onclick="splitMarker()">✂ Split Marker</button>
-  <p class="small" id="splitInfo">No split markers</p>
+  <div class="section-title">Recent Projects</div>
+  <div id="recent">
+   <div class="project">
+    <div class="project-icon">🎬</div>
+    <div><b>No projects yet</b><div class="small">Create your first video</div></div>
+   </div>
+  </div>
  </div>
-</section>
+ <div class="bottomnav">
+  <button onclick="showHome()">🏠 Home</button>
+  <button onclick="showStudio()">🎬 Studio</button>
+  <button onclick="showHistory()">◷ History</button>
+  <button onclick="showSettings()">⚙ Settings</button>
+ </div>
+</div>
 
-<section>
- <h3>Editing Tools</h3>
- <div class="tools">
-  <div class="tool" onclick="setSpeed(.5)"><b>🐢</b>0.5x</div>
-  <div class="tool" onclick="setSpeed(1)"><b>▶</b>1x</div>
-  <div class="tool" onclick="setSpeed(2)"><b>⚡</b>2x</div>
-  <div class="tool" onclick="setFilter('none')"><b>◐</b>Normal</div>
-  <div class="tool" onclick="setFilter('grayscale(1)')"><b>⚫</b>B&W</div>
-  <div class="tool" onclick="setFilter('sepia(1)')"><b>🌅</b>Vintage</div>
-  <div class="tool" onclick="setFilter('contrast(1.5)')"><b>☀</b>Contrast</div>
-  <div class="tool" onclick="setFilter('saturate(2)')"><b>🌈</b>Color</div>
-  <div class="tool" onclick="setFilter('blur(2px)')"><b>◌</b>Blur</div>
-  <div class="tool" onclick="setMotion('zoom')"><b>🔍</b>Zoom Motion</div>
-  <div class="tool" onclick="setMotion('shake')"><b>〰</b>Shake</div>
-  <div class="tool" onclick="setMotion('none')"><b>⟲</b>No Motion</div>
- </div>
+<!-- EDITING STUDIO -->
+<div id="studio" class="screen">
+ <div class="studio">
+  <div class="studio-top">
+   <button onclick="showHome()">‹ Back</button>
+   <b>Editing Studio</b>
+   <button class="primary" onclick="exportVideo()">Export</button>
+  </div>
 
- <div class="panel">
-  <h3>Text Editor</h3>
-  <input type="text" id="caption" placeholder="Write your video text">
-  <input type="color" id="textColor" value="#ffffff">
-  <button onclick="drawFrame()">Apply Text</button>
- </div>
+  <div class="preview">
+   <div class="stage">
+    <div id="placeholder">🎬<br>Import your video</div>
+    <video id="video" playsinline></video>
+   </div>
+   <div class="preview-controls">
+    <button onclick="video.currentTime=Math.max(0,video.currentTime-5)">⏪</button>
+    <button class="primary" onclick="togglePlay()">▶ / ❚❚</button>
+    <button onclick="video.currentTime=Math.min(video.duration,video.currentTime+5)">⏩</button>
+    <span class="small" id="clock">00:00</span>
+   </div>
+  </div>
 
- <div class="panel">
-  <h3>Music</h3>
-  <input type="file" id="music" accept="audio/*">
-  <audio id="audio" controls style="width:100%"></audio>
-  <p class="small">Selected audio can play during preview and export.</p>
- </div>
+  <div class="timeline">
+   <div style="display:flex;justify-content:space-between">
+    <b style="font-size:12px">TIMELINE</b>
+    <span class="small" id="duration">00:00</span>
+   </div>
+   <div class="tracklabel">VIDEO TRACK</div>
+   <div class="track" id="videoTrack">
+    <div class="segment"></div><div class="segment"></div>
+    <div class="segment"></div><div class="segment"></div>
+   </div>
+   <div class="tracklabel">AUDIO TRACK</div>
+   <div class="track"><div class="segment audio-segment"></div></div>
+   <input type="range" id="seek" min="0" max="100" value="0">
+   <div class="small">Trim Start / End</div>
+   <input type="range" id="trim" min="0" max="100" value="100">
+  </div>
 
- <div class="panel">
-  <h3>Watermark</h3>
-  <label><input type="checkbox" id="watermark" checked style="width:auto"> Show CreatorX watermark</label>
- </div>
+  <div class="tools">
+   <div class="toolgrid">
+    <button class="tool active" onclick="openTool('Media',this)"><b>＋</b>Media</button>
+    <button class="tool" onclick="openTool('Trim',this)"><b>✂</b>Trim</button>
+    <button class="tool" onclick="splitVideo()"><b>⫽</b>Split</button>
+    <button class="tool" onclick="openTool('Motion',this)"><b>🎞</b>Motion</button>
+    <button class="tool" onclick="openTool('Speed',this)"><b>⚡</b>Speed</button>
+    <button class="tool" onclick="openTool('Audio',this)"><b>♫</b>Audio</button>
+    <button class="tool" onclick="openTool('Filters',this)"><b>◐</b>Filters</button>
+    <button class="tool" onclick="openTool('Text',this)"><b>T</b>Text</button>
+    <button class="tool" onclick="openTool('Effects',this)"><b>✦</b>Effects</button>
+    <button class="tool" onclick="openTool('Overlay',this)"><b>▤</b>Overlay</button>
+    <button class="tool" onclick="openTool('Crop',this)"><b>▣</b>Crop</button>
+    <button class="tool" onclick="openTool('More',this)"><b>•••</b>More</button>
+   </div>
+  </div>
 
- <div class="panel">
-  <h3>Export Video</h3>
-  <label class="small">Quality</label>
-  <select id="quality">
-   <option value="720">720p</option>
-   <option value="1080">1080p</option>
-  </select>
-  <button class="primary" style="width:100%" onclick="exportVideo()">⬇ Export Video</button>
-  <p id="status">Ready to edit</p>
-  <a id="download" style="display:none;color:#bdaaff" download="CreatorX-video.webm">Download your video</a>
+  <div class="panel">
+   <div class="panel-inner" id="panel">
+    <h3>Media</h3>
+    <button class="primary" onclick="chooseVideo()">Import Video</button>
+    <button onclick="choosePhoto()">Import Photo</button>
+    <p class="small">Choose media from your phone.</p>
+   </div>
+  </div>
  </div>
+</div>
 
- <div class="panel">
-  <h3>Project History</h3>
-  <div id="history" class="small">No saved projects</div>
- </div>
-</section>
+<input id="videoFile" type="file" accept="video/*" hidden>
+<input id="photoFile" type="file" accept="image/*" hidden>
 
 <script>
 const video=document.getElementById('video');
-const canvas=document.getElementById('canvas');
-const ctx=canvas.getContext('2d');
-let url=null,filter='none',motion='none',splits=[];
-let exporting=false,frameLoop=null;
+let videoURL='',filter='none',speed=1;
+let projects=JSON.parse(localStorage.getItem('cxProjects')||'[]');
 
-function fmt(t){
- if(!Number.isFinite(t))return '00:00';
- return String(Math.floor(t/60)).padStart(2,'0')+':'+
- String(Math.floor(t%60)).padStart(2,'0');
+function showHome(){
+ document.getElementById('home').classList.add('active');
+ document.getElementById('studio').classList.remove('active');
 }
-
-document.getElementById('file').onchange=e=>{
- const f=e.target.files[0];
- if(!f)return;
- if(url)URL.revokeObjectURL(url);
- url=URL.createObjectURL(f);
- video.src=url;
- video.load();
+function showStudio(){
+ document.getElementById('studio').classList.add('active');
+ document.getElementById('home').classList.remove('active');
+}
+function chooseVideo(){
+ document.getElementById('videoFile').click();
+}
+function choosePhoto(){
+ document.getElementById('photoFile').click();
+}
+document.getElementById('videoFile').onchange=e=>{
+ let f=e.target.files[0];if(!f)return;
+ if(videoURL)URL.revokeObjectURL(videoURL);
+ videoURL=URL.createObjectURL(f);
+ video.src=videoURL;
+ video.style.display='block';
+ document.getElementById('placeholder').style.display='none';
  video.onloadedmetadata=()=>{
-  document.getElementById('empty').style.display='none';
-  canvas.style.display='block';
-  document.getElementById('duration').textContent=fmt(video.duration);
+  document.getElementById('duration').textContent=format(video.duration);
   document.getElementById('seek').max=video.duration;
-  document.getElementById('start').max=video.duration;
-  document.getElementById('end').max=video.duration;
-  document.getElementById('end').value=video.duration;
-  drawFrame();
-  document.getElementById('status').textContent='Video imported successfully';
+  document.getElementById('trim').max=video.duration;
+  document.getElementById('trim').value=video.duration;
+  document.getElementById('clock').textContent='00:00';
+  document.getElementById('videoTrack').innerHTML='<div class="segment" style="flex:1"></div>';
+  showStudio();
+  saveProject(f.name);
  };
 };
-
-function drawFrame(){
- if(!video.videoWidth)return;
- const quality=Number(document.getElementById('quality').value);
- const ratio=video.videoWidth/video.videoHeight;
- canvas.width=quality;
- canvas.height=Math.round(quality/ratio);
- ctx.clearRect(0,0,canvas.width,canvas.height);
-
- let scale=1;
- if(motion==='zoom')scale=1+Math.sin(Date.now()/400)*.10;
- let shake=motion==='shake'?(Math.random()-.5)*12:0;
-
- ctx.save();
- ctx.translate(canvas.width/2+shake,canvas.height/2);
- ctx.scale(scale,scale);
- ctx.filter=filter;
- ctx.drawImage(video,-canvas.width/2,-canvas.height/2,canvas.width,canvas.height);
- ctx.restore();
- ctx.filter='none';
-
- let txt=document.getElementById('caption').value;
- if(txt){
-  ctx.font='bold 42px Arial';
-  ctx.textAlign='center';
-  ctx.fillStyle=document.getElementById('textColor').value;
-  ctx.shadowColor='black';
-  ctx.shadowBlur=5;
-  ctx.fillText(txt,canvas.width/2,canvas.height*.85);
-  ctx.shadowBlur=0;
- }
- if(document.getElementById('watermark').checked){
-  ctx.font='bold 20px Arial';
-  ctx.fillStyle='white';
-  ctx.textAlign='right';
-  ctx.fillText('CreatorX',canvas.width-15,30);
- }
-}
-
-function loop(){
- drawFrame();
- if(exporting)frameLoop=requestAnimationFrame(loop);
+document.getElementById('photoFile').onchange=e=>{
+ let f=e.target.files[0];if(!f)return;
+ alert('Photo selected: '+f.name+'. Photo overlay editing will be added in the next engine update.');
+ showStudio();
+};
+function format(t){
+ if(!Number.isFinite(t))return '00:00';
+ return String(Math.floor(t/60)).padStart(2,'0')+':'+String(Math.floor(t%60)).padStart(2,'0');
 }
 function togglePlay(){
- if(!url)return alert('Import a video first');
- if(video.paused){
-  video.play();
-  loopPreview();
- }else video.pause();
+ if(!video.src)return alert('Import a video first');
+ if(video.paused)video.play();else video.pause();
 }
-function loopPreview(){
- if(!video.paused){
-  drawFrame();
-  requestAnimationFrame(loopPreview);
- }
-}
-function resetVideo(){
- video.pause();
- video.currentTime=0;
- drawFrame();
-}
-function setSpeed(s){video.playbackRate=s}
-function setFilter(f){filter=f;drawFrame()}
-function setMotion(m){motion=m;drawFrame()}
-
-document.getElementById('seek').oninput=e=>{
- if(url){video.currentTime=Number(e.target.value);drawFrame()}
-};
 video.ontimeupdate=()=>{
  document.getElementById('seek').value=video.currentTime;
- document.getElementById('time').textContent=fmt(video.currentTime);
- if(exporting && video.currentTime>=Number(document.getElementById('end').value)){
-  video.pause();
- }
- drawFrame();
+ document.getElementById('clock').textContent=format(video.currentTime);
 };
-
-document.getElementById('start').oninput=e=>{
- if(video.currentTime<Number(e.target.value))video.currentTime=Number(e.target.value);
+document.getElementById('seek').oninput=e=>{
+ if(video.src)video.currentTime=Number(e.target.value);
 };
-document.getElementById('end').oninput=()=>drawFrame();
-
-function splitMarker(){
- if(!url)return alert('Import video first');
- splits.push(fmt(video.currentTime));
- document.getElementById('splitInfo').textContent='Markers: '+splits.join(', ');
+document.getElementById('trim').oninput=e=>{
+ if(video.src&&video.currentTime>Number(e.target.value))video.pause();
+};
+function splitVideo(){
+ if(!video.src)return alert('Import video first');
+ alert('Split point marked at '+format(video.currentTime)+'. Real clip splitting will be added with the editing engine.');
 }
-
-document.getElementById('music').onchange=e=>{
- const f=e.target.files[0];
- if(f)document.getElementById('audio').src=URL.createObjectURL(f);
-};
-
-async function exportVideo(){
- if(!url)return alert('Import a video first');
- if(!canvas.captureStream || !window.MediaRecorder)
-  return alert('Your browser does not support video recording. Try Chrome.');
-
- const start=Number(document.getElementById('start').value);
- const end=Number(document.getElementById('end').value);
- if(end<=start)return alert('Set a valid trim range');
-
- video.pause();
- video.currentTime=start;
- await new Promise(resolve=>{
-  if(Math.abs(video.currentTime-start)<.05)resolve();
-  else video.onseeked=resolve;
- });
-
- const stream=canvas.captureStream(30);
- let tracks=[...stream.getVideoTracks()];
- let audioStream=null;
- const audio=document.getElementById('audio');
-
- // Capture original video audio where supported.
- if(video.captureStream){
-  try{
-   const source=video.captureStream();
-   tracks.push(...source.getAudioTracks());
-  }catch(e){}
- }
- if(audio.src){
-  try{
-   await audio.play();
-   audio.pause();
-  }catch(e){}
-  try{
-   audioStream=audio.captureStream();
-   tracks.push(...audioStream.getAudioTracks());
-  }catch(e){}
- }
-
- const output=new MediaStream(tracks);
- let mime='video/webm';
- if(MediaRecorder.isTypeSupported('video/mp4'))mime='video/mp4';
- else if(MediaRecorder.isTypeSupported('video/webm;codecs=vp9'))mime='video/webm;codecs=vp9';
-
- let recorder;
- try{recorder=new MediaRecorder(output,{mimeType:mime})}
- catch(e){return alert('Recording could not start on this browser')}
-
- const chunks=[];
- recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
- recorder.onstop=()=>{
-  exporting=false;
-  cancelAnimationFrame(frameLoop);
-  const blob=new Blob(chunks,{type:recorder.mimeType});
-  const link=document.getElementById('download');
-  const downloadURL=URL.createObjectURL(blob);
-  link.href=downloadURL;
-  link.download=mime.includes('mp4')?'CreatorX-video.mp4':'CreatorX-video.webm';
-  link.style.display='block';
-  link.textContent='⬇ Download '+link.download;
-  document.getElementById('status').textContent='Export complete!';
-  stream.getTracks().forEach(t=>t.stop());
-  output.getTracks().forEach(t=>t.stop());
+function openTool(name,el){
+ document.querySelectorAll('.tool').forEach(x=>x.classList.remove('active'));
+ el.classList.add('active');
+ let p=document.getElementById('panel');
+ const controls={
+  Media:`<h3>Media</h3><button class="primary" onclick="chooseVideo()">Import Video</button><button onclick="choosePhoto()">Import Photo</button>`,
+  Trim:`<h3>Trim</h3><p class="small">Adjust the trim slider in the timeline.</p>`,
+  Motion:`<h3>Motion</h3><button onclick="setMotion('none')">None</button><button onclick="setMotion('zoom')">Zoom</button><button onclick="setMotion('shake')">Shake</button>`,
+  Speed:`<h3>Speed</h3><button onclick="setSpeed(.5)">0.5x</button><button onclick="setSpeed(1)">1x</button><button onclick="setSpeed(2)">2x</button>`,
+  Audio:`<h3>Audio</h3><p class="small">Audio track editing is coming next.</p>`,
+  Filters:`<h3>Filters</h3><button onclick="setFilter('none')">Normal</button><button onclick="setFilter('grayscale(1)')">B&W</button><button onclick="setFilter('sepia(1)')">Vintage</button><button onclick="setFilter('contrast(1.5)')">Contrast</button>`,
+  Text:`<h3>Text</h3><input id="textValue" type="text" placeholder="Write text"><button class="primary" onclick="alert('Text overlay engine is coming next')">Apply Text</button>`,
+  Effects:`<h3>Effects</h3><p class="small">More visual effects are coming next.</p>`,
+  Overlay:`<h3>Overlay</h3><button onclick="choosePhoto()">Add Photo</button>`,
+  Crop:`<h3>Crop & Rotate</h3><button onclick="rotate()">Rotate 90°</button>`,
+  More:`<h3>More Tools</h3><button onclick="saveProject()">Save Project</button><button onclick="showHistory()">History</button>`
  };
-
- exporting=true;
- document.getElementById('status').textContent='Exporting... Please wait';
- recorder.start(500);
- loop();
- try{
-  await video.play();
-  if(audio.src){
-   audio.currentTime=0;
-   await audio.play();
-  }
- }catch(e){
-  recorder.stop();
-  return;
- }
-
- const check=()=>{
-  if(!exporting)return;
-  if(video.currentTime>=end || video.ended){
-   video.pause();
-   audio.pause();
-   recorder.stop();
-  }else setTimeout(check,100);
- };
- check();
+ p.innerHTML=controls[name]||'<h3>'+name+'</h3>';
 }
-
-function saveProject(){
- if(!url)return alert('Import a video first');
- let list=[];
- try{list=JSON.parse(localStorage.getItem('cxHistory')||'[]')}catch(e){}
- list.unshift({name:'CreatorX Project',date:new Date().toLocaleString()});
- list=list.slice(0,10);
- localStorage.setItem('cxHistory',JSON.stringify(list));
- showHistory();
- alert('Project details saved!');
+function setSpeed(s){speed=s;video.playbackRate=s}
+function setFilter(f){filter=f;video.style.filter=f}
+function setMotion(m){video.style.transform=m==='zoom'?'scale(1.1)':m==='shake'?'rotate(1deg)':'none'}
+function rotate(){video.style.transform='rotate(90deg)'}
+function saveProject(name='CreatorX Project'){
+ projects.unshift({name,date:new Date().toLocaleString()});
+ projects=projects.slice(0,15);
+ localStorage.setItem('cxProjects',JSON.stringify(projects));
+ renderRecent();
+}
+function renderRecent(){
+ let box=document.getElementById('recent');
+ if(!projects.length)return;
+ box.innerHTML=projects.slice(0,5).map(p=>`
+ <div class="project"><div class="project-icon">🎬</div>
+ <div><b>${escapeText(p.name)}</b><div class="small">${escapeText(p.date)}</div></div></div>`).join('');
+}
+function escapeText(s){
+ return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
 function showHistory(){
- let list=[];
- try{list=JSON.parse(localStorage.getItem('cxHistory')||'[]')}catch(e){}
- document.getElementById('history').innerHTML=
- list.length?list.map(x=>x.name+' — '+x.date).join('<br>'):'No saved projects';
+ alert(projects.length?projects.map(p=>p.name+' — '+p.date).join('\n'):'No projects saved yet');
 }
-showHistory();
+function showSettings(){
+ alert('CreatorX Settings\nTheme: Dark Purple\nWatermark: Optional\nMotion: All');
+}
+function exportVideo(){
+ if(!video.src)return alert('Import video first');
+ if(!video.captureStream||!window.MediaRecorder)return alert('Video export not supported in this browser');
+ alert('The export engine will be connected in the next update.');
+}
+renderRecent();
 </script>
 </body>
 </html>
